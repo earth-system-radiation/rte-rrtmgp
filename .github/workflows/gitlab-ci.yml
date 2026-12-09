@@ -37,8 +37,6 @@ jobs:
           remote-url: https://git.gitlab.dkrz.de/icon/librte-rrtmgp.git
           password: ${{ secrets.DKRZ_GITLAB_TOKEN }}
           rev-id: ${{ github.sha }}
-          rev-signing-format: ssh
-          rev-signing-key: ${{ secrets.GITLAB_SIGNING_KEY }}
           ref-type: branch
           force-push: true
       - name: Trigger GitLab CI/CD Pipeline

@@ -534,8 +534,8 @@ contains
 
     !$acc parallel loop collapse(2)
     !$omp target teams distribute parallel do simd collapse(2)
-    do inu = 1, this%get_ngpt()
-      do icol = 1, optical_props%get_ncol()
+    do inu = 1, nnu
+      do icol = 1, ncol
         toa_src(icol, inu) = this%toa_src(inu)
       end do
     end do
@@ -560,17 +560,22 @@ contains
     ! ----------------------------------------------------------
     ! Local variables
     integer :: icol, ilay, inu
+    integer :: ncol, nlay, ngpt
     ! ----------------------------------------------------------
     error_msg = ""
+
+    ncol = optical_props%get_ncol()
+    nlay = optical_props%get_nlay()
+    ngpt = this%get_ngpt()
 
     ! Get cloud optical depth by multiplying
     ! [kg/m2] of cloud by [m2/kg] absorption coeff
 
     !$acc parallel loop collapse(3) copyout(optical_props%tau)
     !$omp target teams distribute parallel do simd collapse(3) map(from:optical_props%tau)
-    do inu = 1, this%get_ngpt()
-      do ilay = 1, optical_props%get_nlay()
-        do icol = 1, optical_props%get_ncol()
+    do inu = 1, ngpt
+      do ilay = 1, nlay
+        do icol = 1, ncol
           optical_props%tau(icol, ilay, inu) = 1000._wp * (clwp(icol, ilay) + ciwp(icol, ilay)) * this%kappa_cld
         end do
       end do

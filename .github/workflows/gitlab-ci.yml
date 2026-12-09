@@ -76,6 +76,13 @@ jobs:
     if: always() && needs.trigger.result != 'skipped'
     continue-on-error: true
     steps:
+    - uses: "skosukhin/git-ci-hub-lab/gl-cancel-pipeline@v1"
+      with:
+        server-url: https://gitlab.dkrz.de
+        project-name: icon/librte-rrtmgp
+        token: ${{ secrets.DKRZ_GITLAB_TOKEN }}
+        pipeline-id: ${{ needs.trigger.outputs.pipeline-id }}
+        force: true
     - uses: "skosukhin/git-ci-hub-lab/g-delete-ref@v1"
       with:
         remote-url: https://git.gitlab.dkrz.de/icon/librte-rrtmgp.git

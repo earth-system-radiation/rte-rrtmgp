@@ -14,6 +14,7 @@ include:
     TIME_LIMIT: "10:00"
     NTASKS: 8
     EXTRA_SCHEDULER_PARAMETERS:
+    GIT_DEPTH: 1
     SCHEDULER_PARAMETERS: >-
       --account=${ACCOUNT}
       --partition=${PARTITION}
@@ -29,8 +30,6 @@ include:
   variables:
     ACCOUNT: ka1125
     PARTITION: shared
-    # Levante runners fetch from scratch each time:
-    GIT_DEPTH: 1
 
 .scheduler-levante-gpu:
   extends: .scheduler-levante-cpu

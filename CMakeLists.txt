@@ -12,6 +12,11 @@ option(RTE_BUILD_SHARED_LIBS "Build shared libraries" OFF)
 option(RTE_BUILD_C_HEADERS "Build c headers" OFF)
 option(RTE_BUILD_TESTING "Build tests" OFF)
 option(RTE_ENABLE_SP "Enable single-precision floating-point model" OFF)
+option(RTE_FETCH_DATA "Download the data sets that are not provided with RRTMGP_DATA, SSM_DATA or DDQ_DATA" ON)
+
+if(RTE_BUILD_TESTING AND NOT RTE_FETCH_DATA)
+    message(FATAL_ERROR "RTE_BUILD_TESTING=ON requires RTE_FETCH_DATA=ON: the tests need the data")
+endif()
 
 if(RTE_BUILD_C_HEADERS)
     set(RTE_BOOL "_Bool")

@@ -401,17 +401,20 @@ contains
     call get_layer_mass(ncol, nlay, ngas, &
                         this, plev, gas_desc, layer_mass, &
                         error_msg)
-    if (error_msg /= '') return
 
-    !
-    ! Absorption optical depth
-    !
-    call compute_tau(ncol, nlay, nnu, ngas,   &
-                     this%absorption_coeffs, play, this%pref, layer_mass, &
-                     optical_props%tau)
+    ! Return only after the end of the data region: branching out of it is not allowed
+    if (error_msg == '') then
+      !
+      ! Absorption optical depth
+      !
+      call compute_tau(ncol, nlay, nnu, ngas,   &
+                       this%absorption_coeffs, play, this%pref, layer_mass, &
+                       optical_props%tau)
+    end if
 
     !$acc end data
     !$omp end target data
+    if (error_msg /= '') return
     !
     call optical_props%set_top_at_1(play(1,1) < play(1, nlay))
 
@@ -425,6 +428,15 @@ contains
                       ncol, nlay, nnu, optical_props%p)
     end select
 
+    ! This will fail if Tlev isn't provided
+    !   There's interpolation code in RRTMGP gas optics -
+    !   should we make this generic and package it with the gas optics type?
+    ! Checked before the data region: branching out of it is not allowed
+    if(.not. present(tlev)) then
+      error_msg = "tlev required for SSM (Andrew and Robert should fix this)"
+      return
+    end if
+
     !$acc        data copyin(   this, this%nus, this%dnus)
     !$omp target data map(alloc:this, this%nus, this%dnus)
     !
@@ -433,13 +445,6 @@ contains
     call compute_Planck_source(ncol, nlay,   nnu, &
                                this%nus, this%dnus, tlay,   &
                                sources%lay_source)
-    ! This will fail if Tlev isn't provided
-    !   There's interpolation code in RRTMGP gas optics -
-    !   should we make this generic and package it with the gas optics type?
-    if(.not. present(tlev)) then
-      error_msg = "tlev required for SSM (Andrew and Robert should fix this)"
-      return
-    end if
     call compute_Planck_source(ncol, nlay+1, nnu, &
                                this%nus, this%dnus, tlev,   &
                                sources%lev_source)
@@ -500,16 +505,19 @@ contains
     call get_layer_mass(ncol, nlay, ngas, &
                         this, plev, gas_desc, layer_mass, &
                         error_msg)
-    if (error_msg /= '') return
 
-    !
-    ! Absorption optical depth
-    !
-    call compute_tau(ncol, nlay, nnu, ngas,   &
-                     this%absorption_coeffs, play, this%pref, layer_mass, &
-                     optical_props%tau)
+    ! Return only after the end of the data region: branching out of it is not allowed
+    if (error_msg == '') then
+      !
+      ! Absorption optical depth
+      !
+      call compute_tau(ncol, nlay, nnu, ngas,   &
+                       this%absorption_coeffs, play, this%pref, layer_mass, &
+                       optical_props%tau)
+    end if
     !$acc end data
     !$omp end target data
+    if (error_msg /= '') return
 
     call optical_props%set_top_at_1(play(1,1) < play(1, nlay))
 
@@ -609,12 +617,14 @@ contains
     do igas = 1, ngas
       if (any(lower_case(this%gas_names(igas)) == gas_desc%get_gas_names())) then
         error_msg = gas_desc%get_vmr(this%gas_names(igas), vmr(igas,:,:))
-        if (error_msg /= '') return
+        ! Leave the loop, not the data region: branching out of it is not allowed
+        if (error_msg /= '') exit
       endif
     end do
 
     ! Convert pressures and vmr to layer masses (ngas, ncol, nlay)
-    call compute_layer_mass(ncol, nlay, ngas, vmr, plev, this%mol_weights, this%m_dry, layer_mass)
+    if (error_msg == '') &
+      call compute_layer_mass(ncol, nlay, ngas, vmr, plev, this%mol_weights, this%m_dry, layer_mass)
 
     !$acc end data
     !$omp end target data

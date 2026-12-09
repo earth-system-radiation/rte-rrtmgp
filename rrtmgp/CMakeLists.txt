@@ -1,13 +1,15 @@
 add_subdirectory(kernels)
 add_subdirectory(frontend)
 
-if(RRTMGP_DATA)
+if(RRTMGP_DATA OR NOT RTE_FETCH_DATA)
     add_test(
         NAME fetch_rrtmgp_data
         COMMAND
             ${CMAKE_COMMAND} -E true
     )
-    message(NOTICE "Using an external dataset from ${RRTMGP_DATA}: the data files will not be installed")
+    if(RRTMGP_DATA)
+        message(NOTICE "Using an external dataset from ${RRTMGP_DATA}: the data files will not be installed")
+    endif()
 else()
     set(RRTMGP_DATA "${PROJECT_BINARY_DIR}/rrtmgp-data")
 

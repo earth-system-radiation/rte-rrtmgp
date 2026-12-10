@@ -609,21 +609,30 @@ contains
     real(wp), dimension(:,:,:), intent(  out) :: layer_mass !! (ngas, ncol, nlay)
     character(len=128),       intent(  out) :: error_msg
 
-    integer :: igas
+    integer :: igas, icol, ilay
     real(wp), dimension(size(layer_mass,1), size(layer_mass,2), size(layer_mass,3)) :: vmr
+    real(wp), dimension(size(layer_mass,2), size(layer_mass,3)) :: vmr_gas
     ! --------------
     error_msg = ""
 
-    !$acc        data create(   vmr)
-    !$omp target data map(alloc:vmr)
+    !$acc        data create(   vmr, vmr_gas)
+    !$omp target data map(alloc:vmr, vmr_gas)
     call zero_array(size(vmr,1), size(vmr,2), size(vmr,3), vmr)
 
     ! Get vmr if gas is provided in ty_gas_concs
     do igas = 1, ngas
       if (any(lower_case(this%gas_names(igas)) == gas_desc%get_gas_names())) then
-        error_msg = gas_desc%get_vmr(this%gas_names(igas), vmr(igas,:,:))
+        ! get_vmr needs a contiguous array: vmr(igas,:,:) is not found on the device
+        error_msg = gas_desc%get_vmr(this%gas_names(igas), vmr_gas)
         ! Leave the loop, not the data region: branching out of it is not allowed
         if (error_msg /= '') exit
+        !$acc                         parallel loop    collapse(2)
+        !$omp target teams distribute parallel do simd collapse(2)
+        do ilay = 1, nlay
+          do icol = 1, ncol
+            vmr(igas, icol, ilay) = vmr_gas(icol, ilay)
+          end do
+        end do
       endif
     end do
 

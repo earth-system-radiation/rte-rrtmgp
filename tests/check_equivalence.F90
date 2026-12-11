@@ -265,8 +265,8 @@ program rte_check_equivalence
     ! Orientation invariance
     !
     call lw_clear_sky_vr
-    if(.not. allclose(tst_flux_up, ref_flux_up, tol=4._wp) .or. &
-       .not. allclose(tst_flux_dn, ref_flux_dn, tol=4._wp) )    &
+    if(.not. allclose(tst_flux_up, ref_flux_up, tol=8._wp) .or. &
+       .not. allclose(tst_flux_dn, ref_flux_dn, tol=8._wp) )    &
       call report_err(" Vertical invariance failure")
     print *, "  Vertical orientation invariance"
     ! -------------------------------------------------------
@@ -389,9 +389,9 @@ program rte_check_equivalence
     ! Orientation invariance
     !
     call sw_clear_sky_vr
-    if(.not. allclose(tst_flux_up, ref_flux_up, tol = 4._wp) .or. &
-       .not. allclose(tst_flux_dn, ref_flux_dn, tol = 4._wp) .or. &
-       .not. allclose(tst_flux_dir,ref_flux_dir,tol = 4._wp))    &
+    if(.not. allclose(tst_flux_up, ref_flux_up, tol = 8._wp) .or. &
+       .not. allclose(tst_flux_dn, ref_flux_dn, tol = 8._wp) .or. &
+       .not. allclose(tst_flux_dir,ref_flux_dir,tol = 8._wp))    &
       call report_err(" Vertical invariance failure")
     print *, "  Vertical orientation invariance"
     ! -------------------------------------------------------

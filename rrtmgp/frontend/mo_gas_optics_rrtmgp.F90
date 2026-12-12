@@ -255,7 +255,7 @@ contains
     !
     ! Vertical orientation
     !
-    call optical_props%set_top_at_1(play(1,1) < play(1, nlay))
+    call optical_props%set_top_at_1(compute_top_at_1(play))
     !
     ! Gas optics
     !
@@ -373,7 +373,7 @@ contains
     !
     ! Vertical orientation
     !
-    call optical_props%set_top_at_1(play(1,1) < play(1, nlay))
+    call optical_props%set_top_at_1(compute_top_at_1(play))
     !
     ! Gas optics
     !
@@ -751,6 +751,28 @@ contains
     !$omp end target data
 
   end function compute_gas_taus
+  !------------------------------------------------------------------------------------------
+  !
+  !> Vertical orientation: .true. if array index 1 is the top of the atmosphere.
+  !>   The comparison runs on the device, so play does not need to be valid on the host
+  !>   when it is already present on the device.
+  !
+  !------------------------------------------------------------------------------------------
+  function compute_top_at_1(play) result(top_at_1)
+    real(wp), dimension(:,:), intent(in) :: play
+    logical                              :: top_at_1
+
+    logical(wl) :: top_at_1_wl
+    integer     :: nlay
+    ! ----------------------------------------------------------
+    nlay = size(play,dim=2)
+    !$acc kernels copyin(play) copyout(top_at_1_wl)
+    !$omp target map(to:play) map(from:top_at_1_wl)
+    top_at_1_wl = play(1,1) < play(1, nlay)
+    !$acc end kernels
+    !$omp end target
+    top_at_1 = top_at_1_wl
+  end function compute_top_at_1
   !------------------------------------------------------------------------------------------
   !
   !> Compute the spectral solar source function adjusted to account for solar variability

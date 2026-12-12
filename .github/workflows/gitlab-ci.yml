@@ -1,9 +1,9 @@
 name: GitLab CI
 on:
-#  push:
-#    branches:
-#    - main
-#  pull_request:
+  push:
+    branches:
+    - main
+  pull_request:
   workflow_dispatch:
 
 defaults:
@@ -34,19 +34,17 @@ jobs:
         id: g-push-rev
         uses: "skosukhin/git-ci-hub-lab/g-push-rev@v1"
         with:
-          remote-url: ${{ vars.DKRZ_GITLAB_SERVER }}/${{ vars.DKRZ_GITLAB_PROJECT }}.git
+          remote-url: https://git.gitlab.dkrz.de/icon/librte-rrtmgp.git
           password: ${{ secrets.DKRZ_GITLAB_TOKEN }}
           rev-id: ${{ github.sha }}
-          rev-signing-format: ssh
-          rev-signing-key: ${{ secrets.GITLAB_SIGNING_KEY }}
           ref-type: branch
           force-push: true
       - name: Trigger GitLab CI/CD Pipeline
         id: gl-trigger-pipeline
         uses: "skosukhin/git-ci-hub-lab/gl-trigger-pipeline@v1"
         with:
-          server-url: ${{ vars.DKRZ_GITLAB_SERVER }}
-          project-name: ${{ vars.DKRZ_GITLAB_PROJECT }}
+          server-url: https://gitlab.dkrz.de
+          project-name: icon/librte-rrtmgp
           token: ${{ secrets.DKRZ_GITLAB_TRIGGER_TOKEN }}
           ref-name: ${{ steps.g-push-rev.outputs.ref-name }}
           expected-sha: ${{ steps.g-push-rev.outputs.ref-commit }}
@@ -67,8 +65,8 @@ jobs:
     - name: Build, run and check (fetch the log)
       uses: "skosukhin/git-ci-hub-lab/gl-attach-job@v1"
       with:
-        server-url: ${{ vars.DKRZ_GITLAB_SERVER }}
-        project-name: ${{ vars.DKRZ_GITLAB_PROJECT }}
+        server-url: https://gitlab.dkrz.de
+        project-name: icon/librte-rrtmgp
         token: ${{ secrets.DKRZ_GITLAB_TOKEN }}
         pipeline-id: ${{ needs.trigger.outputs.pipeline-id }}
         job-name: ${{ matrix.config-name }}
@@ -78,9 +76,16 @@ jobs:
     if: always() && needs.trigger.result != 'skipped'
     continue-on-error: true
     steps:
+    - uses: "skosukhin/git-ci-hub-lab/gl-cancel-pipeline@v1"
+      with:
+        server-url: https://gitlab.dkrz.de
+        project-name: icon/librte-rrtmgp
+        token: ${{ secrets.DKRZ_GITLAB_TOKEN }}
+        pipeline-id: ${{ needs.trigger.outputs.pipeline-id }}
+        force: true
     - uses: "skosukhin/git-ci-hub-lab/g-delete-ref@v1"
       with:
-        remote-url: ${{ vars.DKRZ_GITLAB_SERVER }}/${{ vars.DKRZ_GITLAB_PROJECT }}.git
+        remote-url: https://git.gitlab.dkrz.de/icon/librte-rrtmgp.git
         password: ${{ secrets.DKRZ_GITLAB_TOKEN }}
         ref-type: ${{ needs.trigger.outputs.ref-type }}
         ref-name: ${{ needs.trigger.outputs.ref-name }}

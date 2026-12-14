@@ -101,7 +101,8 @@ include:
         ${Python3_ROOT_DIR}/bin/python -m pip install --no-cache-dir --requirement ${REQUIREMENT_FILE}
         set +x
       }
-    - module load CrayEnv PrgEnv-cray ${TARGET_MODULES} cray-hdf5 cray-netcdf
+    # Same compiler version as ICON (config/csc/lumi.gpu.cce):
+    - module load CrayEnv PrgEnv-cray cce/20.0.0 ${TARGET_MODULES} cray-hdf5 cray-netcdf
   cache:
     # Update the key to regenerate the virtual environment:
     key:

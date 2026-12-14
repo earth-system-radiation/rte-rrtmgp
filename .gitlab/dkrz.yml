@@ -37,17 +37,22 @@ include:
     PARTITION: gpu
     EXTRA_SCHEDULER_PARAMETERS: --gpus=1
 
-.scheduler-lumi-gpu:
+.scheduler-lumi-cpu:
   extends: .scheduler
   variables:
     ACCOUNT: project_465002727
-    PARTITION: dev-g
-    EXTRA_SCHEDULER_PARAMETERS: --gpus=1
+    PARTITION: debug
   id_tokens:
     CI_JOB_JWT:
       aud: ${CI_SERVER_URL}
   tags:
     - lumi, hpc, csc
+
+.scheduler-lumi-gpu:
+  extends: .scheduler-lumi-cpu
+  variables:
+    PARTITION: dev-g
+    EXTRA_SCHEDULER_PARAMETERS: --gpus=1
 
 .build-and-test:
   variables:
@@ -96,7 +101,7 @@ include:
         ${Python3_ROOT_DIR}/bin/python -m pip install --no-cache-dir --requirement ${REQUIREMENT_FILE}
         set +x
       }
-    - module load CrayEnv PrgEnv-cray craype-x86-trento craype-accel-amd-gfx90a rocm/6.2.4 cray-hdf5 cray-netcdf
+    - module load CrayEnv PrgEnv-cray ${TARGET_MODULES} cray-hdf5 cray-netcdf
   cache:
     # Update the key to regenerate the virtual environment:
     key:
@@ -138,11 +143,31 @@ nag-cpu-default-SP:
     RTE_KERNEL_MODE: default
     RTE_ENABLE_SP: "ON"
 
+cce-cpu-default-DP:
+  extends:
+    - .scheduler-lumi-cpu
+    - .build-and-test-lumi
+  variables:
+    RTE_KERNEL_MODE: default
+    TARGET_MODULES: craype-x86-milan
+    FC: ftn
+    # Compiler flags used for ICON model:
+    FFLAGS: -hadd_paren -Ktrap=divz,ovf,inv -hflex_mp=intolerant -hfp1 -hipa0
+  cache:
+    # Let cce-gpu-openacc-DP update the cache:
+    policy: pull
+
+cce-cpu-default-SP:
+  extends: cce-cpu-default-DP
+  variables:
+    RTE_ENABLE_SP: "ON"
+
 cce-gpu-openacc-DP:
   extends:
     - .scheduler-lumi-gpu
     - .build-and-test-lumi
   variables:
+    TARGET_MODULES: craype-x86-trento craype-accel-amd-gfx90a rocm/6.2.4
     FC: ftn
     # Compiler flags used for ICON model:
     FFLAGS: -hacc -hacc_model=auto_async_none -hadd_paren -Ktrap=divz,ovf,inv -hflex_mp=intolerant -hfp1 -hipa0

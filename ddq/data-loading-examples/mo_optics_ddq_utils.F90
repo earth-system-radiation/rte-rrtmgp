@@ -26,7 +26,8 @@ module mo_optics_ddq_utils
 
   private
   public :: load_gas_optics
-  integer, private :: gas_name_len = 8
+  ! Same len as read_char_vec(): CCE 20 garbles (re)allocation on assignment with a len change
+  integer, parameter, private :: gas_name_len = 32
 contains
   !--------------------------------------------------------------------------------------------------------------------
   ! read optical coefficients from NetCDF file

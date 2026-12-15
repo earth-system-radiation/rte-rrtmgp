@@ -56,7 +56,7 @@ def construct_lbl_esgf_root(var, esgf_node="llnl"):
     )
     if esgf_node == "llnl":
         prefix = (
-            "http://esgf-data1.llnl.gov/thredds/fileServer/css03_data/"
+            "https://esgf-node.ornl.gov/thredds/fileServer/css03_data/"
             "CMIP6/RFMIP/AER/" + model + "/rad-irf/r1i1p1f1/Efx/"
         )
     return (
@@ -118,14 +118,18 @@ def main():
         except Exception:
             raise Exception("Failed to download {0}".format(v + lbl_suffix))
 
-    lbl = xr.open_mfdataset([v + lbl_suffix for v in fluxes], combine="by_coords").sel(
-        expt=0
-    )
+    lbl = xr.open_mfdataset(
+        [v + lbl_suffix for v in fluxes], combine="by_coords", compat="no_conflicts"
+    ).sel(expt=0)
 
     #
     # Open the test results
     #
-    gp = xr.open_mfdataset([state_file, lw_vars_file, sw_vars_file])
+    gp = xr.open_mfdataset(
+        [state_file, lw_vars_file, sw_vars_file],
+        combine="by_coords",
+        compat="no_conflicts",
+    )
     #
     # Does the flux plus the Jacobian equal a calculation with perturbed surface
     # temperature?

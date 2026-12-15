@@ -620,6 +620,8 @@ contains
       !$acc exit data delete(this%concs)
       !$omp target exit data map(release:this%concs)
       deallocate(this%concs)
+      ! this is on the device as long as this%concs
+      !$acc exit data delete(this)
     end if
   end subroutine reset
   ! -------------------------------------------------------------------------------------
@@ -692,8 +694,8 @@ contains
   !> Finalization - free all memory when the object goes out of scope
   impure elemental subroutine del(this)
     type(ty_gas_concs), intent(inout) :: this
+    ! reset() deletes this from the device only if it is there
     call this%reset()
-    !$acc exit data delete(this)
   end subroutine del
   ! -------------------------------------------------------------------------------------
 end module mo_gas_concentrations

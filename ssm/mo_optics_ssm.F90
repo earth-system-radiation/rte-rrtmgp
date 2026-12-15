@@ -532,6 +532,8 @@ contains
                       ncol, nlay, nnu, optical_props%p)
     end select
 
+    ! Map this explicitly so that this%toa_src is attached
+    !$acc        data copyin(   this, this%toa_src)
     !$acc parallel loop collapse(2)
     !$omp target teams distribute parallel do simd collapse(2)
     do inu = 1, nnu
@@ -539,6 +541,7 @@ contains
         toa_src(icol, inu) = this%toa_src(inu)
       end do
     end do
+    !$acc end data
   end function gas_optics_ext
 
   !------------------------------------------------------------------------------------------

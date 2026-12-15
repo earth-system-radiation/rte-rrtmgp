@@ -1,10 +1,10 @@
 #
 # All-sky tests with clouds/by-band optics and aerosols
 #
-add_executable(rrtmgp_allsky rrtmgp_allsky.F90)
+add_library(allsky_obj OBJECT rrtmgp_allsky.F90)
 target_link_libraries(
-    rrtmgp_allsky
-    PRIVATE
+    allsky_obj
+    PUBLIC
         rrtmgp-load-data
         shared-utils
         rte-rrtmgp::rte
@@ -12,16 +12,11 @@ target_link_libraries(
         rte-rrtmgp::ssm
 )
 
-add_executable(ssm_allsky rrtmgp_allsky.F90)
-target_link_libraries(
-    ssm_allsky
-    PRIVATE
-        rrtmgp-load-data
-        shared-utils
-        rte-rrtmgp::rte
-        rte-rrtmgp::rrtmgp
-        rte-rrtmgp::ssm
-)
+add_executable(rrtmgp_allsky)
+target_link_libraries(rrtmgp_allsky PRIVATE allsky_obj)
+
+add_executable(ssm_allsky)
+target_link_libraries(ssm_allsky PRIVATE allsky_obj)
 # ##############################################################################
 #
 # RRTMGP tests and checks

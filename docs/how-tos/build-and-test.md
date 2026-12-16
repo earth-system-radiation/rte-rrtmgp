@@ -30,4 +30,7 @@ maintain the `autoconf` branch which adds Gnu `autotools` building to `main` bra
 Data files needed for RRTMGP are available via a [data repository](https://github.com/earth-system-radiation/rrtmgp-data) or
 as a [Zenodo archive](https://doi.org/10.5281/zenodo.7988260).
 
-`ctest` fetches a specific version of this data for running the tests and examples.
+The build fetches a specific version of this data, as well as the data for SSM and DDQ, for running the tests and examples
+and for installation. To use local copies instead, set `RRTMGP_DATA`, `SSM_DATA` and `DDQ_DATA` to the respective directories.
+To build only the libraries without downloading anything, e.g. on a machine without internet access, set `RTE_FETCH_DATA=OFF`
+(not possible with `RTE_BUILD_TESTING=ON`).

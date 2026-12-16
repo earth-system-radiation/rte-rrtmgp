@@ -40,13 +40,15 @@ install(TARGETS ssm EXPORT rte-rrtmgp-targets)
 #
 # Fetch the rte-examples atmospheric state data
 #
-if(SSM_DATA)
+if(SSM_DATA OR NOT RTE_FETCH_DATA)
     add_test(
         NAME fetch_ssm_data
         COMMAND
             ${CMAKE_COMMAND} -E true
     )
-    message(NOTICE "Using an external dataset from ${SSM_DATA}: the data files will not be installed")
+    if(SSM_DATA)
+        message(NOTICE "Using an external dataset from ${SSM_DATA}: the data files will not be installed")
+    endif()
 else()
     set(SSM_DATA "${PROJECT_BINARY_DIR}/ssm-data")
 

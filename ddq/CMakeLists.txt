@@ -45,13 +45,15 @@ install(TARGETS ddq EXPORT rte-rrtmgp-targets)
 #
 # Data
 #
-if(DDQ_DATA)
+if(DDQ_DATA OR NOT RTE_FETCH_DATA)
     add_test(
         NAME fetch_ddq_data
         COMMAND
             ${CMAKE_COMMAND} -E true
     )
-    message(NOTICE "Using an external dataset from ${DDQ_DATA}: the data files will not be installed")
+    if(DDQ_DATA)
+        message(NOTICE "Using an external dataset from ${DDQ_DATA}: the data files will not be installed")
+    endif()
 else()
     set(DDQ_DATA "${PROJECT_BINARY_DIR}/ddq-data")
 
